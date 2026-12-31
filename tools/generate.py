@@ -414,4 +414,162 @@ footer = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W4} {H4}" wid
 <rect width="{W4}" height="{H4}" rx="24" fill="none" stroke="#134e4a" stroke-width="2"/>
 </svg>"""
 open(os.path.join(OUT, "footer.svg"), "w").write(footer)
+
+# ---------------------------------------------------------------- FIVE ELDER GODS
+# 2026-12-31: 五邪神齐全 — 克苏鲁/黄衣之王哈斯塔/克图格亚/奈亚拉托提普/犹格·索托斯。
+# First-party procedural silhouettes from feature structure only; zero copied game art.
+def god_cthulhu():
+    suckers = "".join(
+        f'<circle cx="{x}" cy="{y}" r="4.2" fill="#e7f5ee" opacity="0.9"/>'
+        for x, y in [(-66, 38), (-58, 54), (-46, 66), (66, 38), (58, 54), (46, 66)])
+    beard = "".join(
+        f'<path d="M{x} -18 C{x-6} 6 {x+7} 22 {x-3} 44" fill="none" stroke="#14532d" stroke-width="7" stroke-linecap="round">'
+        f'<animate attributeName="d" values="M{x} -18 C{x-6} 6 {x+7} 22 {x-3} 44;M{x} -18 C{x+7} 6 {x-6} 22 {x+4} 44;M{x} -18 C{x-6} 6 {x+7} 22 {x-3} 44" dur="{2.8+abs(x)*0.03:.1f}s" repeatCount="indefinite"/></path>'
+        for x in (-24, -12, 0, 12, 24))
+    return f"""
+<g>
+ <path d="M-28 -52 C-78 -96 -96 -70 -88 -34 C-76 -48 -70 -30 -62 -16 C-48 -30 -36 -34 -26 -30 Z" fill="#052e22" stroke="#2dd4bf" stroke-width="2" opacity="0.95">
+   <animateTransform attributeName="transform" type="rotate" values="0 -28 -40;-5 -28 -40;0 -28 -40" dur="3.6s" repeatCount="indefinite"/></path>
+ <path d="M28 -52 C78 -96 96 -70 88 -34 C76 -48 70 -30 62 -16 C48 -30 36 -34 26 -30 Z" fill="#052e22" stroke="#2dd4bf" stroke-width="2" opacity="0.95">
+   <animateTransform attributeName="transform" type="rotate" values="0 28 -40;5 28 -40;0 28 -40" dur="3.6s" repeatCount="indefinite"/></path>
+ <rect x="-92" y="18" width="13" height="58" fill="#94a3b8" opacity="0.5"/><rect x="79" y="8" width="13" height="68" fill="#94a3b8" opacity="0.45"/>
+ <path d="M-70 76 C-84 40 -70 22 -52 30 C-38 36 -44 62 -30 76 M70 76 C84 40 70 22 52 30 C38 36 44 62 30 76" fill="none" stroke="#166534" stroke-width="13" stroke-linecap="round"/>
+ {suckers}
+ <ellipse cx="0" cy="34" rx="42" ry="46" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+ <path d="M-40 8 C-62 22 -66 44 -54 60 M40 8 C62 22 66 44 54 60" fill="none" stroke="#166534" stroke-width="14" stroke-linecap="round"/>
+ <path d="M-54 60 l-10 12 M-48 64 l-4 14 M54 60 l10 12 M48 64 l4 14" stroke="#d9f99d" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="0" cy="-34" r="34" fill="#166534" stroke="#4ade80" stroke-width="2"/>
+ {beard}
+ <circle cx="-13" cy="-42" r="5" fill="#ef4444" filter="url(#glow)"><animate attributeName="r" values="4;6;4" dur="2.2s" repeatCount="indefinite"/></circle>
+ <circle cx="13" cy="-42" r="5" fill="#ef4444" filter="url(#glow)"><animate attributeName="r" values="6;4;6" dur="2.2s" repeatCount="indefinite"/></circle>
+ <path d="M-24 -54 L-4 -48 M24 -54 L4 -48" stroke="#052e16" stroke-width="6" stroke-linecap="round"/>
+</g>"""
+
+def god_hastur():
+    eyes = "".join(
+        f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ef4444" filter="url(#glow)">'
+        f'<animate attributeName="opacity" values="0.35;1;0.35" dur="{1.8+i*0.3:.1f}s" repeatCount="indefinite"/></circle>'
+        for i, (x, y, r) in enumerate([(-14,-58,4),(0,-64,5),(14,-58,4),(-8,-48,3.4),(8,-48,3.4),(0,-54,3),(-18,-46,2.6),(18,-46,2.6),(0,-42,2.6)]))
+    return f"""
+<g>
+ {"".join(f'<ellipse rx="{58+i*17}" ry="{15+i*6}" fill="none" stroke="#22d3ee" stroke-width="2.4" stroke-dasharray="7 9" opacity="{0.85-i*0.18}"><animate attributeName="stroke-dashoffset" values="0;-{140+i*50}" dur="{7+i*2.5}s" repeatCount="indefinite"/></ellipse>' for i in range(3))}
+ <path d="M-34 -78 L-22 -104 L-9 -84 L0 -110 L9 -84 L22 -104 L34 -78 L24 -68 L-24 -68 Z" fill="#f59e0b" stroke="#fde68a" stroke-width="2" filter="url(#glow)"/>
+ <circle cx="0" cy="-88" r="5" fill="#ef4444"/><circle cx="-20" cy="-82" r="3.6" fill="#67e8f9"/><circle cx="20" cy="-82" r="3.6" fill="#67e8f9"/>
+ <path d="M0 -74 C-42 -70 -50 -30 -44 12 L-52 74 L-34 58 L-24 78 L-10 60 L0 80 L12 60 L24 78 L34 58 L52 74 L44 12 C50 -30 42 -70 0 -74 Z" fill="#a16207" stroke="#facc15" stroke-width="2.5"/>
+ <path d="M-30 -20 C-20 8 -24 36 -16 62 M28 -24 C20 6 24 34 16 62 M0 -8 L0 66" fill="none" stroke="#713f12" stroke-width="3" opacity="0.8"/>
+ <ellipse cx="0" cy="-54" rx="27" ry="25" fill="#020617" stroke="#facc15" stroke-width="2"/>
+ {eyes}
+ <path d="M-42 -6 C-66 8 -74 30 -66 50 M42 -6 C66 8 74 30 66 50" fill="none" stroke="#854d0e" stroke-width="11" stroke-linecap="round"/>
+ <path d="M-66 50 l-12 14 M-60 54 l-5 16 M66 50 l12 14 M60 54 l5 16" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="66" cy="34" r="11" fill="#164e63" stroke="#22d3ee" stroke-width="2.5" filter="url(#glow)">
+   <animate attributeName="r" values="9;13;9" dur="2.6s" repeatCount="indefinite"/></circle>
+ <path d="M-30 76 C-38 92 -28 100 -18 92 M0 80 C-4 96 6 102 12 92 M30 76 C38 92 28 100 18 92" fill="none" stroke="#111827" stroke-width="9" stroke-linecap="round"/>
+</g>"""
+
+def god_cthugha():
+    eyes = "".join(
+        f'<g><circle cx="{x}" cy="{y}" r="{r}" fill="#fff7ed"/><circle cx="{x}" cy="{y}" r="{r*0.45:.1f}" fill="#dc2626">'
+        f'<animate attributeName="cx" values="{x-1.6};{x+1.6};{x-1.6}" dur="{2.4+i*0.35:.1f}s" repeatCount="indefinite"/></circle></g>'
+        for i, (x, y, r) in enumerate([(0,-38,11),(-30,-18,8),(30,-18,8),(-18,8,7),(18,8,7),(0,-8,6),(-42,12,5.5),(42,12,5.5)]))
+    flames = "".join(
+        f'<path d="M{x} -52 C{x-13} -78 {x+4} -88 {x+2} -112 C{x+16} -90 {x+20} -70 {x+12} -50 Z" fill="{c}" opacity="0.9">'
+        f'<animateTransform attributeName="transform" type="scale" values="1 1;1 1.16;1 0.94;1 1" dur="{1.5+i*0.28:.1f}s" repeatCount="indefinite"/></path>'
+        for i, (x, c) in enumerate([(-46,"#f97316"),(-24,"#ef4444"),(0,"#f59e0b"),(24,"#ec4899"),(46,"#f97316")]))
+    embers = "".join(
+        f'<circle cx="{x}" cy="{y}" r="2.6" fill="#fdba74"><animate attributeName="cy" values="{y};{y-58}" dur="{2.2+i*0.4:.1f}s" repeatCount="indefinite"/>'
+        f'<animate attributeName="opacity" values="0;1;0" dur="{2.2+i*0.4:.1f}s" repeatCount="indefinite"/></circle>'
+        for i, (x, y) in enumerate([(-62,30),(-48,-6),(54,22),(66,-14),(0,44)]))
+    return f"""
+<g>
+ {flames}{embers}
+ <path d="M-48 -34 C-82 -58 -92 -30 -78 -6 C-66 -18 -58 -8 -50 4 Z M48 -34 C82 -58 92 -30 78 -6 C66 -18 58 -8 50 4 Z" fill="#581c87" stroke="#c084fc" stroke-width="2"/>
+ <circle cx="0" cy="-16" r="54" fill="#be185d" stroke="#f9a8d4" stroke-width="2.5" filter="url(#glow)">
+   <animate attributeName="r" values="52;56;52" dur="2.8s" repeatCount="indefinite"/></circle>
+ <circle cx="0" cy="-16" r="40" fill="#ec4899" opacity="0.55"/>
+ {eyes}
+ <path d="M-46 52 L46 52 L34 92 L-34 92 Z" fill="#1c0a00" stroke="#f97316" stroke-width="2.5"/>
+ <path d="M-38 54 l7 16 l8 -16 l8 18 l8 -18 l8 18 l8 -18 l8 16 l7 -16" fill="#fff7ed"/>
+ <ellipse cx="0" cy="80" rx="24" ry="9" fill="#ea580c" filter="url(#glow)">
+   <animate attributeName="rx" values="18;27;18" dur="2.4s" repeatCount="indefinite"/></ellipse>
+ <path d="M-46 52 L-46 92 M-23 52 L-23 92 M0 52 L0 92 M23 52 L23 92 M46 52 L46 92" stroke="#451a03" stroke-width="4"/>
+</g>"""
+
+def god_nyarlathotep():
+    hair = "".join(
+        f'<path d="M{x} -72 C{x-16} -96 {x+18} -104 {x+8} -126" fill="none" stroke="#111827" stroke-width="8" stroke-linecap="round">'
+        f'<animate attributeName="d" values="M{x} -72 C{x-16} -96 {x+18} -104 {x+8} -126;M{x} -72 C{x+16} -96 {x-14} -104 {x-6} -126;M{x} -72 C{x-16} -96 {x+18} -104 {x+8} -126" dur="{3+i*0.4:.1f}s" repeatCount="indefinite"/></path>'
+        for i, x in enumerate((-30, -15, 0, 15, 30)))
+    arms = "".join(
+        f'<path d="M{sx} {sy} C{sx+dx} {sy+8} {sx+dx*1.25} {sy+30} {sx+dx} {sy+50}" fill="none" stroke="#111827" stroke-width="10" stroke-linecap="round"/>'
+        f'<path d="M{sx+dx} {sy+50} l{dx*0.35:.0f} 13 M{sx+dx-5} {sy+52} l2 14" stroke="#e9d5ff" stroke-width="3.6" stroke-linecap="round"/>'
+        for sx, sy, dx in [(-30,-16,-34),(-32,16,-30),(30,-16,34),(32,16,30)])
+    return f"""
+<g>
+ <ellipse cx="0" cy="6" rx="84" ry="92" fill="#7c3aed" opacity="0.30" filter="url(#blur60)">
+   <animate attributeName="opacity" values="0.18;0.42;0.18" dur="4.6s" repeatCount="indefinite"/></ellipse>
+ {hair}{arms}
+ <path d="M0 -78 C-34 -74 -40 -34 -34 8 L-44 84 L-22 66 L-8 88 L4 68 L18 88 L30 66 L44 84 L34 8 C40 -34 34 -74 0 -78 Z" fill="#030712" stroke="#a855f7" stroke-width="2.5"/>
+ <circle cx="-13" cy="-58" r="4.6" fill="#ef4444" filter="url(#glow)"/><circle cx="13" cy="-58" r="4.6" fill="#ef4444" filter="url(#glow)"/>
+ <path d="M-26 -42 C-10 -30 12 -30 27 -44 C22 -18 8 -10 -2 -14 C-16 -19 -24 -28 -26 -42 Z" fill="#450a0a" stroke="#fca5a5" stroke-width="2"/>
+ <path d="M-22 -40 l5 10 l6 -9 l6 11 l6 -11 l6 10 l6 -10 l5 9" fill="#ffffff"/>
+ <path d="M2 -16 C14 -2 10 18 -4 30 C4 14 -2 2 -8 -8 Z" fill="#e11d48">
+   <animateTransform attributeName="transform" type="rotate" values="-4 0 -14;6 0 -14;-4 0 -14" dur="2.6s" repeatCount="indefinite"/></path>
+ <g transform="translate(58,-72)"><path d="M-17 0 Q0 -13 17 0 Q0 13 -17 0 Z" fill="none" stroke="#e879f9" stroke-width="2.4" filter="url(#glow)"/>
+  <circle r="4.5" fill="#e879f9"><animate attributeName="r" values="3;6;3" dur="2.2s" repeatCount="indefinite"/></circle></g>
+ <path d="M-76 92 L-76 62 Q-64 52 -52 62 L-52 92 M52 92 L52 66 Q64 56 76 66 L76 92" fill="#1f2937" stroke="#6b7280" stroke-width="2"/>
+ <path d="M-42 92 C-46 76 -36 70 -30 80 M38 92 C34 76 44 70 50 80" fill="none" stroke="#111827" stroke-width="7" stroke-linecap="round"/>
+</g>"""
+
+def god_yog():
+    teeth = "".join(f'<path d="M{-30+i*10} -4 l5 13 l5 -13 Z" fill="#ffffff"/>' for i in range(6))
+    teeth2 = "".join(f'<path d="M{-25+i*10} 24 l5 -12 l5 12 Z" fill="#ffffff"/>' for i in range(5))
+    return f"""
+<g>
+ <ellipse rx="88" ry="30" fill="none" stroke="#67e8f9" stroke-width="2.2" stroke-dasharray="6 9" opacity="0.85">
+   <animate attributeName="stroke-dashoffset" values="0;-180" dur="9s" repeatCount="indefinite"/></ellipse>
+ <ellipse rx="74" ry="62" fill="none" stroke="#e879f9" stroke-width="1.8" stroke-dasharray="3 8" opacity="0.65">
+   <animate attributeName="stroke-dashoffset" values="0;150" dur="12s" repeatCount="indefinite"/></ellipse>
+ {yog_bubbles(0, -18, 1.85, seed=123)}
+ <ellipse cx="0" cy="10" rx="38" ry="27" fill="#17052e" stroke="#f0abfc" stroke-width="2.5" filter="url(#glow)">
+   <animate attributeName="ry" values="22;31;22" dur="3.4s" repeatCount="indefinite"/></ellipse>
+ {teeth}{teeth2}
+ <ellipse cx="0" cy="12" rx="15" ry="8" fill="#7c3aed" opacity="0.85">
+   <animate attributeName="opacity" values="0.45;1;0.45" dur="2.8s" repeatCount="indefinite"/></ellipse>
+ <path d="M-34 34 C-48 56 -38 74 -24 66 M0 38 C-4 62 8 76 16 64 M34 34 C48 56 38 74 24 66" fill="none" stroke="#4c1d95" stroke-width="8" stroke-linecap="round"/>
+</g>"""
+
+GODS = [
+    ("克苏鲁", "CTHULHU", "沉睡之神 · 拉莱耶", "#2dd4bf", god_cthulhu),
+    ("黄衣之王", "HASTUR", "哈斯塔 · 漩涡王冠", "#facc15", god_hastur),
+    ("克图格亚", "CTHUGHA", "生ける炎 · 多眼之焰", "#fb7185", god_cthugha),
+    ("奈亚拉托提普", "NYARLATHOTEP", "混沌 · 千面信使", "#c084fc", god_nyarlathotep),
+    ("犹格·索托斯", "YOG-SOTHOTH", "万象之门 · 心之钥", "#67e8f9", god_yog),
+]
+W5, H5 = 1200, 460
+god_cards = []
+for i, (cn, en, epithet, col, fn) in enumerate(GODS):
+    cx = 132 + i * 234
+    god_cards.append(f"""
+<g transform="translate({cx},0)">
+ <rect x="-106" y="66" width="212" height="352" rx="24" fill="#08051c" fill-opacity="0.82" stroke="{col}" stroke-width="2">
+   <animate attributeName="stroke-opacity" values="0.35;1;0.35" dur="3.8s" begin="{-i*0.76:.2f}s" repeatCount="indefinite"/>
+ </rect>
+ <g transform="translate(0,208)">
+   <animateTransform attributeName="transform" type="translate" values="0 202;0 214;0 202" dur="{3.4+i*0.45:.1f}s" repeatCount="indefinite"/>
+   {fn()}
+ </g>
+ <text y="356" text-anchor="middle" font-family="{SERIF}" font-size="25" font-weight="700" fill="#f8fafc">{cn}</text>
+ <text y="380" text-anchor="middle" font-family="{FONT}" font-size="11.5" letter-spacing="2.5" fill="{col}">{en}</text>
+ <text y="402" text-anchor="middle" font-family="{FONT}" font-size="13.5" fill="#cbd5e1">{epithet}</text>
+</g>""")
+gods_svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W5} {H5}" width="{W5}" height="{H5}" role="img" aria-label="五邪神：克苏鲁 黄衣之王哈斯塔 克图格亚 奈亚拉托提普 犹格索托斯。万物归一，一即万物">
+<title>五邪神 · The Five Elder Gods — 万物归一，一即万物</title>{DEFS_COMMON}
+<rect width="{W5}" height="{H5}" rx="24" fill="url(#bg)"/>
+{nebula(W5,H5)}{stars(W5,H5,90,seed=51)}
+<text x="600" y="38" text-anchor="middle" font-family="{SERIF}" font-size="24" font-weight="700" letter-spacing="6" fill="url(#titleGrad)" filter="url(#glow)">👁️ 五 邪 神 · THE FIVE ELDER GODS 👁️</text>
+{"".join(god_cards)}
+<text x="600" y="444" text-anchor="middle" font-family="{FONT}" font-size="13" letter-spacing="4" fill="#94a3b8">桌宠任意切换 · 彩蛋随机降临 · 侵蚀轮流蔓延 · AI 低语 — 恐怖绝不绑架正常使用</text>
+<rect width="{W5}" height="{H5}" rx="24" fill="none" stroke="#7c3aed" stroke-width="2" opacity="0.7"/>
+</svg>"""
+open(os.path.join(OUT, "gods.svg"), "w").write(gods_svg)
 print("generated", os.listdir(OUT))
