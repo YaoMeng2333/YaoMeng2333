@@ -18,6 +18,8 @@
 
 <img src="./assets/modes.svg" width="100%" alt="五模式：音乐 视频 图片 小说 漫画" />
 
+<img src="./assets/divider.svg" width="100%" alt="万物归一，一即万物 — 星球是秩序，星云是浪漫，克苏鲁是深渊" />
+
 ## ✨ Yōmu 系列 — 正在铸造的宇宙
 
 <img src="./assets/projects.svg" width="100%" alt="YōmuPlay 与 Yōmu Journal" />
@@ -26,6 +28,8 @@
 |---|---|---|
 | 🎧 **YōmuPlay** | Android 多媒体播放器：音乐 / 视频 / 图片三核心模式绝对平等，浮动 3D 星球传送门切换；小说 · 漫画插件中心；LAN / NAS、P2P、真实频谱、ARCore、端侧 AI、整座游戏库、五邪神桌宠 | 闭源开发中 |
 | 🌌 **Yōmu Journal** | 个人博客：真 3D 星球、WebGPU 星云、五邪神彩蛋、17 种界面风格、18 种动态背景、重力感应、星图游戏、网页桌宠与音乐电台 | **[yaomeng2333.github.io](https://yaomeng2333.github.io/)** |
+
+<img src="./assets/divider.svg" width="100%" alt="万物归一，一即万物 — 星球是秩序，星云是浪漫，克苏鲁是深渊" />
 
 ## 👁️ 五邪神 — 深渊齐临
 
@@ -45,6 +49,8 @@
 - 👁️ **彩蛋**：五位随机降临，真 3D 本体 + 2D 剪影 + 星眼三层叠加，封印与静音随时可用
 - 🌊 **侵蚀**：五位轮流自边缘蔓延，各有签名 —— 潮汐、漩涡、火焰、紫雾、泡泡；中心永不遮挡操作
 - 🧠 **AI**：端侧 AI 为五位赋予性格与低语；恐怖拉满，但**绝不绑架正常使用**
+
+<img src="./assets/divider.svg" width="100%" alt="万物归一，一即万物 — 星球是秩序，星云是浪漫，克苏鲁是深渊" />
 
 ## 🎀 信条
 

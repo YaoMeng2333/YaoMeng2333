@@ -208,6 +208,56 @@ def equalizer(x, y, n=28, wbar=7, gap=6, maxh=44, seed=9):
             f'<animate attributeName="y" values="{y-h1:.0f};{y-h2:.0f};{y-h1:.0f}" dur="{dur:.2f}s" repeatCount="indefinite"/></rect>')
     return "".join(s)
 
+def fx_overlay(w, h, seed=61, meteors=2, particles=26):
+    """Animation-max overlay for every panel: rising stardust, extra meteors,
+    aurora wave, corner sparkles. Pointer-events N/A inside <img>; SMIL only."""
+    r = random.Random(seed)
+    cols = ["#67e8f9", "#e879f9", "#f9a8d4", "#fde68a", "#5eead4", "#c4b5fd"]
+    s = []
+    for i in range(particles):
+        x, y = r.uniform(16, w-16), r.uniform(h*0.35, h-8)
+        rad = r.choice([1.6, 2.2, 3.0])
+        dur = r.uniform(4.5, 9)
+        beg = -r.uniform(0, 8)
+        rise = r.uniform(46, 110)
+        s.append(
+            f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{rad}" fill="{cols[i%len(cols)]}" opacity="0">'
+            f'<animate attributeName="cy" values="{y:.0f};{y-rise:.0f}" dur="{dur:.1f}s" begin="{beg:.1f}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="cx" values="{x:.0f};{x+r.uniform(-16,16):.0f};{x:.0f}" dur="{dur:.1f}s" begin="{beg:.1f}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values="0;0.9;0" dur="{dur:.1f}s" begin="{beg:.1f}s" repeatCount="indefinite"/></circle>')
+    for i in range(meteors):
+        sx, sy = r.uniform(60, w*0.45), r.uniform(14, h*0.3)
+        ex, ey = sx + r.uniform(300, 520), sy + r.uniform(90, 170)
+        dur = r.uniform(6, 11)
+        beg = -r.uniform(0, 9)
+        s.append(
+            f'<g opacity="0"><path d="M0 0 L-84 30" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>'
+            f'<circle r="3.2" fill="#ffffff" filter="url(#glow)"/>'
+            f'<animateMotion dur="{dur:.1f}s" begin="{beg:.1f}s" repeatCount="indefinite" path="M{sx:.0f},{sy:.0f} L{ex:.0f},{ey:.0f}"/>'
+            f'<animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.5;0.58;0.74;1" dur="{dur:.1f}s" begin="{beg:.1f}s" repeatCount="indefinite"/></g>')
+    for j, (col, yy, amp, dur) in enumerate([("#22d3ee", 18, 10, 9), ("#e879f9", h-16, 12, 11)]):
+        pts1 = " ".join(f"{x},{yy + (amp if (x//150) % 2 else -amp)}" for x in range(0, w+1, 150))
+        pts2 = " ".join(f"{x},{yy + (-amp if (x//150) % 2 else amp)}" for x in range(0, w+1, 150))
+        s.append(
+            f'<polyline points="{pts1}" fill="none" stroke="{col}" stroke-width="1.6" opacity="0.4" filter="url(#glow)">'
+            f'<animate attributeName="points" values="{pts1};{pts2};{pts1}" dur="{dur}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values="0.18;0.55;0.18" dur="{dur*0.7:.0f}s" repeatCount="indefinite"/></polyline>')
+    for (x, y) in [(26, 26), (w-26, 26), (26, h-26), (w-26, h-26)]:
+        s.append(
+            f'<path d="M{x} {y-11} L{x+3} {y-3} L{x+11} {y} L{x+3} {y+3} L{x} {y+11} L{x-3} {y+3} L{x-11} {y} L{x-3} {y-3} Z" fill="#fde68a" filter="url(#glow)">'
+            f'<animateTransform attributeName="transform" type="rotate" values="0 {x} {y};180 {x} {y};360 {x} {y}" dur="7s" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values="0.35;1;0.35" dur="3.2s" repeatCount="indefinite"/></path>')
+    return "".join(s)
+
+def animated_border(w, h, col="#7c3aed"):
+    """Flowing dash border + breathing stroke — no panel edge stays static."""
+    return (
+        f'<rect x="1.5" y="1.5" width="{w-3}" height="{h-3}" rx="23" fill="none" stroke="{col}" stroke-width="2.4" stroke-dasharray="26 14" opacity="0.75">'
+        f'<animate attributeName="stroke-dashoffset" values="0;-320" dur="12s" repeatCount="indefinite"/>'
+        f'<animate attributeName="opacity" values="0.45;0.95;0.45" dur="4.4s" repeatCount="indefinite"/></rect>'
+        f'<rect x="7" y="7" width="{w-14}" height="{h-14}" rx="19" fill="none" stroke="#f9a8d4" stroke-width="1" stroke-dasharray="3 11" opacity="0.5">'
+        f'<animate attributeName="stroke-dashoffset" values="0;220" dur="16s" repeatCount="indefinite"/></rect>')
+
 # ---------------------------------------------------------------- HERO
 W, H = 1200, 460
 orbit_path = "M690,250 m-265,0 a265,86 0 1,0 530,0 a265,86 0 1,0 -530,0"
@@ -265,6 +315,9 @@ hero = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="
    <animateTransform attributeName="transform" type="rotate" values="0;360" dur="5s" repeatCount="indefinite"/></path>
    <animateMotion dur="21s" begin="-4s" repeatCount="indefinite" path="M690,250 m-205,0 a205,64 0 1,0 410,0 a205,64 0 1,0 -410,0"/></g>
 </g>
+<circle cx="690" cy="250" r="132" fill="none" stroke="#67e8f9" stroke-width="1.6" stroke-dasharray="4 12" opacity="0.65">
+ <animate attributeName="stroke-dashoffset" values="0;-256" dur="14s" repeatCount="indefinite"/>
+ <animate attributeName="r" values="128;138;128" dur="5.6s" repeatCount="indefinite"/></circle>
 {bow(690, 118, 0.92)}
 
 <!-- text block -->
@@ -292,7 +345,8 @@ hero = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="
 {equalizer(64, 408, n=26)}
 <text x="470" y="408" font-family="{FONT}" font-size="14" fill="#64748b">♪ now playing — the nebula hums</text>
 {tentacles(W, H+6, n=9, seed=3)}
-<rect width="{W}" height="{H}" rx="24" fill="none" stroke="#7c3aed" stroke-width="2" opacity="0.65"/>
+{fx_overlay(W,H,seed=61,meteors=2,particles=30)}
+{animated_border(W,H,"#7c3aed")}
 </svg>"""
 open(os.path.join(OUT, "hero.svg"), "w").write(hero)
 
@@ -335,20 +389,32 @@ for i, (cn, en, col, kind) in enumerate(modes):
  <rect x="-98" y="-92" width="196" height="184" rx="22" fill="#0f1233" fill-opacity="0.78" stroke="{col}" stroke-width="2">
    <animate attributeName="stroke-opacity" values="0.35;1;0.35" dur="3.4s" begin="{-i*0.68:.2f}s" repeatCount="indefinite"/>
  </rect>
+ <ellipse cx="0" cy="-26" rx="58" ry="20" fill="none" stroke="{col}" stroke-width="2" stroke-dasharray="6 8" opacity="0.8">
+   <animate attributeName="stroke-dashoffset" values="0;-140" dur="{6+i}s" repeatCount="indefinite"/>
+   <animateTransform attributeName="transform" type="rotate" values="-7 0 -26;7 0 -26;-7 0 -26" dur="{5+i*0.7:.1f}s" repeatCount="indefinite"/></ellipse>
+ <g><circle r="4.5" fill="{col}" filter="url(#glow)"/>
+   <animateMotion dur="{5.5+i*0.8:.1f}s" repeatCount="indefinite" path="M-58,-26 a58,20 0 1,0 116,0 a58,20 0 1,0 -116,0"/></g>
  <g transform="translate(0,-26)">
    <animateTransform attributeName="transform" type="translate" values="0 -30;0 -20;0 -30" dur="{2.8+i*0.35:.1f}s" repeatCount="indefinite"/>
    {mode_icon(kind, col)}
  </g>
- <text y="52" text-anchor="middle" font-family="{SERIF}" font-size="30" font-weight="700" fill="#f1f5f9">{cn}</text>
+ <text y="52" text-anchor="middle" font-family="{SERIF}" font-size="30" font-weight="700" fill="#f1f5f9"><animate attributeName="opacity" values="0.82;1;0.82" dur="3.6s" begin="{-i*0.72:.2f}s" repeatCount="indefinite"/>{cn}</text>
  <text y="78" text-anchor="middle" font-family="{FONT}" font-size="13" letter-spacing="5" fill="{col}">{en}</text>
 </g>""")
 modes_svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W2} {H2}" width="{W2}" height="{H2}" role="img" aria-label="五模式：音乐 视频 图片 小说 漫画">
 <title>五模式 · Five Modes</title>{DEFS_COMMON}
 <rect width="{W2}" height="{H2}" rx="24" fill="url(#bg)"/>
 {nebula(W2,H2)}{stars(W2,H2,60,seed=21)}
+<path d="M140 138 C370 84 830 192 1060 138" fill="none" stroke="url(#ringGrad)" stroke-width="3" stroke-dasharray="10 12" opacity="0.65" filter="url(#glow)">
+ <animate attributeName="stroke-dashoffset" values="0;-264" dur="7s" repeatCount="indefinite"/></path>
+<g transform="translate(600,254)"><circle r="14" fill="url(#planetGrad)" filter="url(#glow)">
+ <animate attributeName="r" values="15;19;15" dur="3.4s" repeatCount="indefinite"/></circle>
+ <ellipse rx="34" ry="11" fill="none" stroke="url(#ringGrad)" stroke-width="4" stroke-linecap="round">
+ <animateTransform attributeName="transform" type="rotate" values="-9;9;-9" dur="5.2s" repeatCount="indefinite"/></ellipse></g>
 <text x="600" y="38" text-anchor="middle" font-family="{FONT}" font-size="15" letter-spacing="8" fill="#94a3b8">FIVE MODES · ONE UNIVERSE · 五模式一宇宙</text>
 {"".join(cards)}
-<rect width="{W2}" height="{H2}" rx="24" fill="none" stroke="#334155" stroke-width="2"/>
+{fx_overlay(W2,H2,seed=62,meteors=1,particles=22)}
+{animated_border(W2,H2,"#22d3ee")}
 </svg>"""
 open(os.path.join(OUT, "modes.svg"), "w").write(modes_svg)
 
@@ -362,9 +428,15 @@ proj = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W3} {H3}" width
 <g transform="translate(56,44)">
  <rect width="528" height="242" rx="24" fill="#0b1030" fill-opacity="0.85" stroke="#22d3ee" stroke-width="2">
   <animate attributeName="stroke-opacity" values="0.4;1;0.4" dur="3.6s" repeatCount="indefinite"/></rect>
- <circle cx="86" cy="84" r="42" fill="url(#planetGrad)" filter="url(#glow)"/>
+ <g><animateTransform attributeName="transform" type="translate" values="0 -5;0 5;0 -5" dur="4.2s" repeatCount="indefinite"/>
+ <circle cx="86" cy="84" r="42" fill="url(#planetGrad)" filter="url(#glow)">
+  <animate attributeName="r" values="41;43.5;41" dur="4.2s" repeatCount="indefinite"/></circle>
  <ellipse cx="86" cy="84" rx="66" ry="18" fill="none" stroke="url(#ringGrad)" stroke-width="7" stroke-linecap="round">
-  <animate attributeName="stroke-dasharray" values="300 0;270 30;300 0" dur="5s" repeatCount="indefinite"/></ellipse>
+  <animate attributeName="stroke-dasharray" values="300 0;270 30;300 0" dur="5s" repeatCount="indefinite"/>
+  <animateTransform attributeName="transform" type="rotate" values="-6 86 84;6 86 84;-6 86 84" dur="6s" repeatCount="indefinite"/></ellipse>
+ <g><circle r="6" fill="#f9a8d4" filter="url(#glow)"/>
+  <animateMotion dur="8s" repeatCount="indefinite" path="M20,84 a66,18 0 1,0 132,0 a66,18 0 1,0 -132,0"/></g></g>
+ {bow(86, 30, 0.42)}
  <text x="150" y="78" font-family="{FONT}" font-size="40" font-weight="800" fill="#f1f5f9">YōmuPlay</text>
  <text x="152" y="108" font-family="{FONT}" font-size="15" letter-spacing="3" fill="#67e8f9">ANDROID MULTIMEDIA PLAYER</text>
  <g font-family="{FONT}" font-size="18" fill="#cbd5e1">
@@ -378,10 +450,16 @@ proj = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W3} {H3}" width
  <rect width="528" height="242" rx="24" fill="#160a2e" fill-opacity="0.85" stroke="#e879f9" stroke-width="2">
   <animate attributeName="stroke-opacity" values="1;0.4;1" dur="3.6s" repeatCount="indefinite"/></rect>
  <g transform="translate(86,84)">
-  <circle r="30" fill="#7c3aed" filter="url(#softGlow)"/>
+  <animateTransform attributeName="transform" type="translate" values="86 79;86 89;86 79" dur="4.8s" repeatCount="indefinite"/>
+  <circle r="30" fill="#7c3aed" filter="url(#softGlow)">
+   <animate attributeName="r" values="28;32;28" dur="4.8s" repeatCount="indefinite"/></circle>
   {"".join(f'<ellipse rx="{44+i*16}" ry="{13+i*6}" fill="none" stroke="{c}" stroke-width="2.4" stroke-dasharray="5 7"><animate attributeName="stroke-dashoffset" values="0;-{90+i*40}" dur="{9+i*3}s" repeatCount="indefinite"/></ellipse>' for i,c in enumerate(["#67e8f9","#e879f9","#fbbf24"]))}
-  <circle r="11" fill="#f9a8d4"/>
+  <circle r="11" fill="#f9a8d4"><animate attributeName="r" values="9;13;9" dur="3s" repeatCount="indefinite"/></circle>
+  <g><path d="M0 -8 L2.4 -2.4 L8 0 L2.4 2.4 L0 8 L-2.4 2.4 L-8 0 L-2.4 -2.4 Z" fill="#fde68a" filter="url(#glow)">
+   <animateTransform attributeName="transform" type="rotate" values="0;360" dur="4s" repeatCount="indefinite"/></path>
+   <animateMotion dur="9s" repeatCount="indefinite" path="M-76,0 a76,27 0 1,0 152,0 a76,27 0 1,0 -152,0"/></g>
  </g>
+ {eye(458, 198, 92, dur_blink=6)}
  <text x="150" y="78" font-family="{FONT}" font-size="40" font-weight="800" fill="#f1f5f9">Yōmu Journal</text>
  <text x="152" y="108" font-family="{FONT}" font-size="15" letter-spacing="3" fill="#f0abfc">YAOMENG2333.GITHUB.IO</text>
  <g font-family="{FONT}" font-size="18" fill="#cbd5e1">
@@ -390,7 +468,11 @@ proj = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W3} {H3}" width
   <text x="36" y="222">星图探索 · 成就 · SAN 值 · 轻量游戏</text>
  </g>
 </g>
-<rect width="{W3}" height="{H3}" rx="24" fill="none" stroke="#334155" stroke-width="2"/>
+{equalizer(64, 318, n=12, maxh=26, seed=71)}
+{equalizer(980, 318, n=12, maxh=26, seed=74)}
+{inscription(600, 306, 17, anchor="middle")}
+{fx_overlay(W3,H3,seed=63,meteors=2,particles=26)}
+{animated_border(W3,H3,"#e879f9")}
 </svg>"""
 open(os.path.join(OUT, "projects.svg"), "w").write(proj)
 
@@ -405,13 +487,16 @@ footer = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W4} {H4}" wid
 {yog_bubbles(870, 82, 1.05, seed=99)}
 {eye(600, 74, 190, dur_blink=6.5)}
 {bow(600, 26, 0.5)}
-<text x="600" y="168" text-anchor="middle" font-family="{SERIF}" font-size="30" font-weight="700" fill="url(#titleGrad)" filter="url(#glow)">我心即是我心，我心即是世界</text>
+<text x="600" y="168" text-anchor="middle" font-family="{SERIF}" font-size="30" font-weight="700" fill="url(#titleGrad)" filter="url(#glow)">我心即是我心，我心即是世界<animate attributeName="opacity" values="0.85;1;0.85" dur="4.8s" repeatCount="indefinite"/></text>
+{equalizer(96, 250, n=10, maxh=30, seed=72)}
+{equalizer(966, 250, n=10, maxh=30, seed=73)}
 <!-- 犹格·索托斯心之钥铭刻 -->
 {heart_key(408, 214, 1.0)}
 {inscription(600, 224, 30, anchor="middle")}
 {yog_bubbles(800, 214, 0.62, seed=66)}
 <text x="600" y="262" text-anchor="middle" font-family="{FONT}" font-size="13" letter-spacing="5" fill="#94a3b8">不问前路 · 不惧归期 · 遵从本心 · 我即是我</text>
-<rect width="{W4}" height="{H4}" rx="24" fill="none" stroke="#134e4a" stroke-width="2"/>
+{fx_overlay(W4,H4,seed=64,meteors=1,particles=24)}
+{animated_border(W4,H4,"#2dd4bf")}
 </svg>"""
 open(os.path.join(OUT, "footer.svg"), "w").write(footer)
 
@@ -558,7 +643,9 @@ for i, (cn, en, epithet, col, fn) in enumerate(GODS):
    <animateTransform attributeName="transform" type="translate" values="0 202;0 214;0 202" dur="{3.4+i*0.45:.1f}s" repeatCount="indefinite"/>
    {fn()}
  </g>
- <text y="356" text-anchor="middle" font-family="{SERIF}" font-size="25" font-weight="700" fill="#f8fafc">{cn}</text>
+ <ellipse cx="0" cy="208" rx="88" ry="104" fill="{col}" opacity="0.10" filter="url(#blur60)">
+   <animate attributeName="opacity" values="0.05;0.17;0.05" dur="{4.2+i*0.5:.1f}s" repeatCount="indefinite"/></ellipse>
+ <text y="356" text-anchor="middle" font-family="{SERIF}" font-size="25" font-weight="700" fill="#f8fafc"><animate attributeName="opacity" values="0.85;1;0.85" dur="3.8s" begin="{-i*0.76:.2f}s" repeatCount="indefinite"/>{cn}</text>
  <text y="380" text-anchor="middle" font-family="{FONT}" font-size="11.5" letter-spacing="2.5" fill="{col}">{en}</text>
  <text y="402" text-anchor="middle" font-family="{FONT}" font-size="13.5" fill="#cbd5e1">{epithet}</text>
 </g>""")
@@ -569,7 +656,42 @@ gods_svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W5} {H5}" w
 <text x="600" y="38" text-anchor="middle" font-family="{SERIF}" font-size="24" font-weight="700" letter-spacing="6" fill="url(#titleGrad)" filter="url(#glow)">👁️ 五 邪 神 · THE FIVE ELDER GODS 👁️</text>
 {"".join(god_cards)}
 <text x="600" y="444" text-anchor="middle" font-family="{FONT}" font-size="13" letter-spacing="4" fill="#94a3b8">桌宠任意切换 · 彩蛋随机降临 · 侵蚀轮流蔓延 · AI 低语 — 恐怖绝不绑架正常使用</text>
-<rect width="{W5}" height="{H5}" rx="24" fill="none" stroke="#7c3aed" stroke-width="2" opacity="0.7"/>
+{fx_overlay(W5,H5,seed=65,meteors=2,particles=30)}
+{animated_border(W5,H5,"#f59e0b")}
 </svg>"""
 open(os.path.join(OUT, "gods.svg"), "w").write(gods_svg)
+
+# ---------------------------------------------------------------- DIVIDER
+# 2026-12-31 animation-max: README chapters had static gaps between panels.
+# Animated ritual divider: planet portal + bow + abyss eye + yog bubbles +
+# equalizer + flowing inscription marquee. SMIL only, zero JS/external.
+W6, H6 = 1200, 112
+marquee = "万物归一，一即万物 ✦ 星球是秩序 ✦ 星云是浪漫 ✦ 克苏鲁是深渊 ✦ "
+divider = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W6} {H6}" width="{W6}" height="{H6}" role="img" aria-label="万物归一，一即万物 — 星球是秩序，星云是浪漫，克苏鲁是深渊">
+<title>万物归一，一即万物</title>{DEFS_COMMON}
+<rect width="{W6}" height="{H6}" rx="20" fill="url(#bg)"/>
+{nebula(W6,H6)}{stars(W6,H6,42,seed=81)}
+<path d="M24 48 C300 18 900 78 1176 48" fill="none" stroke="url(#ringGrad)" stroke-width="3" stroke-dasharray="12 12" opacity="0.8" filter="url(#glow)">
+ <animate attributeName="stroke-dashoffset" values="0;-288" dur="8s" repeatCount="indefinite"/></path>
+<g font-family="{SERIF}" font-size="17" font-weight="700" fill="url(#titleGrad)" opacity="0.92">
+ <text x="0" y="102">{marquee*3}<animate attributeName="x" values="0;-560" dur="22s" repeatCount="indefinite"/></text>
+</g>
+<g transform="translate(600,42)">
+ <animateTransform attributeName="transform" type="translate" values="600 38;600 46;600 38" dur="4s" repeatCount="indefinite"/>
+ <circle r="24" fill="url(#planetGrad)" filter="url(#glow)"><animate attributeName="r" values="23;25.5;23" dur="4s" repeatCount="indefinite"/></circle>
+ <ellipse rx="46" ry="14" fill="none" stroke="url(#ringGrad)" stroke-width="5" stroke-linecap="round">
+  <animateTransform attributeName="transform" type="rotate" values="-8;8;-8" dur="5.6s" repeatCount="indefinite"/></ellipse>
+ <g><circle r="5" fill="#f9a8d4" filter="url(#glow)"/>
+  <animateMotion dur="7s" repeatCount="indefinite" path="M-46,0 a46,14 0 1,0 92,0 a46,14 0 1,0 -92,0"/></g>
+</g>
+{bow(600, 14, 0.34)}
+{eye(150, 42, 110, dur_blink=5.8)}
+{yog_bubbles(1050, 42, 0.72, seed=91)}
+{heart_key(330, 42, 0.8)}
+{equalizer(780, 66, n=12, maxh=34, seed=92)}
+{tentacles(W6, H6+4, n=7, seed=12, maxh=44)}
+{fx_overlay(W6,H6,seed=66,meteors=1,particles=14)}
+{animated_border(W6,H6,"#c084fc")}
+</svg>"""
+open(os.path.join(OUT, "divider.svg"), "w").write(divider)
 print("generated", os.listdir(OUT))
