@@ -2,6 +2,7 @@
 """Generate animated GitHub profile SVGs for YaoMeng2333 (神楽坂妖夢).
 All first-party. SMIL animation only (runs inside <img> on GitHub, no JS,
 no external resources). Theme: 星球是秩序 · 星云是浪漫 · 克苏鲁是深渊 + 蝴蝶结.
+Inscription (2026-12-31, 犹格·索托斯心之钥): 万物归一，一即万物 — hero + footer.
 """
 import random, math, os
 
@@ -128,12 +129,59 @@ def eye(cx, cy, w=150, dur_blink=5.5):
  </path>
 </g>"""
 
-def tentacles(w, base_y, n=7, seed=5, col="#0b3532", col2="#2dd4bf"):
+def yog_bubbles(cx, cy, scale=1.0, seed=7):
+    """Yog-Sothoth bubble cluster: iridescent spheres, some bearing a star-eye.
+    SMIL breathing (r/opacity/cy drift), zero JS, zero external resources."""
+    r = random.Random(seed)
+    cols = ["#67e8f9", "#c4b5fd", "#f9a8d4", "#5eead4", "#fde68a", "#a5b4fc"]
+    parts = [f'<g transform="translate({cx},{cy}) scale({scale})" filter="url(#glow)">']
+    layout = [(0, 0, 17), (-30, 10, 11), (29, 8, 12), (-16, -20, 9), (18, -18, 8),
+              (-44, -8, 6.5), (46, -6, 6), (2, 24, 7.5), (-34, 26, 5), (38, 24, 5.5)]
+    for i, (dx, dy, rad) in enumerate(layout):
+        col = cols[i % len(cols)]
+        dur = 2.6 + (i % 5) * 0.55
+        beg = -r.uniform(0, 3)
+        parts.append(
+            f'<circle cx="{dx}" cy="{dy}" r="{rad}" fill="{col}" fill-opacity="0.16" '
+            f'stroke="{col}" stroke-width="1.6" stroke-opacity="0.9">'
+            f'<animate attributeName="r" values="{rad};{rad*1.22:.1f};{rad}" dur="{dur:.1f}s" begin="{beg:.1f}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="cy" values="{dy};{dy-5};{dy}" dur="{dur*1.3:.1f}s" begin="{beg:.1f}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="stroke-opacity" values="0.45;1;0.45" dur="{dur:.1f}s" begin="{beg:.1f}s" repeatCount="indefinite"/></circle>'
+            f'<circle cx="{dx-rad*0.35:.0f}" cy="{dy-rad*0.4:.0f}" r="{max(rad*0.22,1.4):.1f}" fill="#ffffff" opacity="0.85">'
+            f'<animate attributeName="opacity" values="0.35;0.95;0.35" dur="{dur:.1f}s" begin="{beg:.1f}s" repeatCount="indefinite"/></circle>')
+        if i in (0, 2, 4):  # star-eye inside the larger bubbles
+            parts.append(
+                f'<path d="M{dx} {dy-rad*0.45:.0f} L{dx+rad*0.14:.0f} {dy-rad*0.12:.0f} L{dx+rad*0.45:.0f} {dy} '
+                f'L{dx+rad*0.14:.0f} {dy+rad*0.12:.0f} L{dx} {dy+rad*0.45:.0f} L{dx-rad*0.14:.0f} {dy+rad*0.12:.0f} '
+                f'L{dx-rad*0.45:.0f} {dy} L{dx-rad*0.14:.0f} {dy-rad*0.12:.0f} Z" fill="#fde68a" opacity="0.9">'
+                f'<animate attributeName="opacity" values="0.25;1;0.25" dur="{dur*0.9:.1f}s" begin="{beg:.1f}s" repeatCount="indefinite"/></path>')
+    parts.append("</g>")
+    return "".join(parts)
+
+def heart_key(cx, cy, scale=1.0):
+    """心之钥 glyph: ring bow + shaft + teeth, slow turn, golden glow."""
+    return f"""
+<g transform="translate({cx},{cy}) scale({scale})" filter="url(#glow)">
+ <animateTransform attributeName="transform" type="rotate" values="-7 0 0;7 0 0;-7 0 0" dur="5.2s" repeatCount="indefinite" additive="sum"/>
+ <circle cx="-13" cy="0" r="9" fill="none" stroke="#fbbf24" stroke-width="3.4"/>
+ <circle cx="-13" cy="0" r="3" fill="#fde68a">
+   <animate attributeName="opacity" values="0.4;1;0.4" dur="2.6s" repeatCount="indefinite"/></circle>
+ <path d="M-4 0 L24 0 M15 0 L15 9 M23 0 L23 12" fill="none" stroke="#fbbf24" stroke-width="3.4" stroke-linecap="round"/>
+</g>"""
+
+def inscription(x, y, size=26, anchor="start"):
+    """万物归一，一即万物 — gradient serif, breathing glow (SMIL only)."""
+    return f"""
+<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="{SERIF}" font-size="{size}" font-weight="700"
+      letter-spacing="3" fill="url(#titleGrad)" filter="url(#glow)">万物归一，一即万物
+ <animate attributeName="opacity" values="0.82;1;0.82" dur="4.4s" repeatCount="indefinite"/></text>"""
+
+def tentacles(w, base_y, n=7, seed=5, col="#0b3532", col2="#2dd4bf", maxh=150):
     r = random.Random(seed)
     s = []
     for i in range(n):
         x = w * (i + 0.5) / n + r.uniform(-30, 30)
-        hh = r.uniform(70, 150)
+        hh = r.uniform(maxh*0.47, maxh)
         sway = r.uniform(14, 30)
         dur = r.uniform(3.5, 6)
         p1 = f"M{x:.0f} {base_y} C{x-sway:.0f} {base_y-hh*0.4:.0f} {x+sway:.0f} {base_y-hh*0.7:.0f} {x+sway*0.4:.0f} {base_y-hh:.0f}"
@@ -163,7 +211,7 @@ def equalizer(x, y, n=28, wbar=7, gap=6, maxh=44, seed=9):
 # ---------------------------------------------------------------- HERO
 W, H = 1200, 460
 orbit_path = "M690,250 m-265,0 a265,86 0 1,0 530,0 a265,86 0 1,0 -530,0"
-hero = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="神楽坂妖夢 — 星球是秩序，星云是浪漫，克苏鲁是深渊">
+hero = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="神楽坂妖夢 — 星球是秩序，星云是浪漫，克苏鲁是深渊。万物归一，一即万物">
 <title>神楽坂妖夢 · Kagurazaka Yōmu</title>
 {DEFS_COMMON}
 <rect width="{W}" height="{H}" rx="24" fill="url(#bg)"/>
@@ -237,6 +285,10 @@ hero = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="
  </g>
  <text x="64" y="316" font-size="15" letter-spacing="2" fill="#94a3b8">FLUTTER · ANDROID · WEBGPU · ARCORE · ON-DEVICE AI</text>
 </g>
+<!-- 犹格·索托斯心之钥铭刻 -->
+{heart_key(82, 348, 0.92)}
+{inscription(122, 357, 26)}
+{yog_bubbles(442, 344, 0.70, seed=77)}
 {equalizer(64, 408, n=26)}
 <text x="470" y="408" font-family="{FONT}" font-size="14" fill="#64748b">♪ now playing — the nebula hums</text>
 {tentacles(W, H+6, n=9, seed=3)}
@@ -343,16 +395,22 @@ proj = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W3} {H3}" width
 open(os.path.join(OUT, "projects.svg"), "w").write(proj)
 
 # ---------------------------------------------------------------- FOOTER
-W4, H4 = 1200, 220
-footer = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W4} {H4}" width="{W4}" height="{H4}" role="img" aria-label="我心即是我心，我心即是世界">
-<title>我心即是我心，我心即是世界</title>{DEFS_COMMON}
+W4, H4 = 1200, 292
+footer = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W4} {H4}" width="{W4}" height="{H4}" role="img" aria-label="我心即是我心，我心即是世界。万物归一，一即万物">
+<title>我心即是我心，我心即是世界 · 万物归一，一即万物</title>{DEFS_COMMON}
 <rect width="{W4}" height="{H4}" rx="24" fill="url(#bg)"/>
 {nebula(W4,H4)}{stars(W4,H4,55,seed=41)}
-{tentacles(W4, H4+8, n=11, seed=8)}
+{tentacles(W4, H4+8, n=11, seed=8, maxh=96)}
+{yog_bubbles(330, 82, 1.05, seed=88)}
+{yog_bubbles(870, 82, 1.05, seed=99)}
 {eye(600, 74, 190, dur_blink=6.5)}
 {bow(600, 26, 0.5)}
 <text x="600" y="168" text-anchor="middle" font-family="{SERIF}" font-size="30" font-weight="700" fill="url(#titleGrad)" filter="url(#glow)">我心即是我心，我心即是世界</text>
-<text x="600" y="198" text-anchor="middle" font-family="{FONT}" font-size="13" letter-spacing="5" fill="#94a3b8">不问前路 · 不惧归期 · 遵从本心 · 我即是我</text>
+<!-- 犹格·索托斯心之钥铭刻 -->
+{heart_key(408, 214, 1.0)}
+{inscription(600, 224, 30, anchor="middle")}
+{yog_bubbles(800, 214, 0.62, seed=66)}
+<text x="600" y="262" text-anchor="middle" font-family="{FONT}" font-size="13" letter-spacing="5" fill="#94a3b8">不问前路 · 不惧归期 · 遵从本心 · 我即是我</text>
 <rect width="{W4}" height="{H4}" rx="24" fill="none" stroke="#134e4a" stroke-width="2"/>
 </svg>"""
 open(os.path.join(OUT, "footer.svg"), "w").write(footer)
