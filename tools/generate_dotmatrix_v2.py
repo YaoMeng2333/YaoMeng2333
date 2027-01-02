@@ -11,7 +11,7 @@ def svg(w,h,body,bg='#070b1f'):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">'
       f'<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">'
       f'<stop offset="0" stop-color="#0a1030"/><stop offset=".55" stop-color="{bg}"/><stop offset="1" stop-color="#1b0f33"/></linearGradient>'
-      f'<linearGradient id="tx" x1="0" y1="0" x2="1" y2="0">'
+      f'<linearGradient id="tx" x1="0" y1="0" x2="1" y2="0"><animate attributeName="x1" values="0;.35;0" dur="6s" repeatCount="indefinite"/><animate attributeName="x2" values="1;1.35;1" dur="6s" repeatCount="indefinite"/>'
       f'<stop offset="0" stop-color="#67e8f9"/><stop offset=".5" stop-color="#c4b5fd"/><stop offset="1" stop-color="#f9a8d4"/></linearGradient></defs>'
       f'<rect width="{w}" height="{h}" rx="28" fill="url(#bg)"/>'
       f'<rect x="2" y="2" width="{w-4}" height="{h-4}" rx="26" fill="none" stroke="#818cf8" stroke-opacity=".45" stroke-width="2"/>'
@@ -83,7 +83,7 @@ works=[('YōmuPlay','星云纪元','#22d3ee'),('Yōmu Journal','妖夢手札','#
 b=nebula(1200,300,step=15,density=.8)
 for i,(name,sub,col) in enumerate(works):
     cx=205+i*395
-    b.append(f'<rect x="{cx-175}" y="38" width="350" height="224" rx="24" fill="#0d1433" fill-opacity=".82" stroke="{col}" stroke-opacity=".65" stroke-width="2"/>')
+    b.append(f'<rect x="{cx-175}" y="38" width="350" height="224" rx="24" fill="#0d1433" fill-opacity=".82" stroke="{col}" stroke-opacity=".65" stroke-width="2"><animate attributeName="stroke-opacity" values=".35;1;.35" dur="{3+i:.0f}s" repeatCount="indefinite"/><animate attributeName="stroke-width" values="2;3.4;2" dur="{3+i:.0f}s" repeatCount="indefinite"/></rect>')
     b+=planet(cx,128,44,step=8)
     b.append(text(cx,222,name,27,ls=1))
     b.append(text(cx,254,sub,19,fill='#cbd5e1',ls=5,weight='normal'))
@@ -116,7 +116,9 @@ def god(cx,cy,kind):
 b=nebula(1200,360,step=14,density=.85)
 names=['克苏鲁','黄衣之王','克图格亚','奈亚拉托提普','犹格·索托斯']
 for i in range(5):
-    cx=128+i*236; b+=god(cx,158,i); b.append(text(cx,322,names[i],21,ls=3))
+    cx=128+i*236
+    b.append(f'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 {-7-i*1.5:.0f};0 0" dur="{3.6+i*.55:.1f}s" begin="{i*.4:.1f}s" repeatCount="indefinite"/>'+''.join(god(cx,158,i))+'</g>')
+    b.append(text(cx,322,names[i],21,ls=3))
 open(f'{OUT}/gods-dot.svg','w').write(svg(1200,360,b))
 
 # ---- DIVIDER traveling wave ----
